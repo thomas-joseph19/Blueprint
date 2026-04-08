@@ -1,177 +1,146 @@
-# Roadmap: ML-Enhanced Trading Strategy Backtest Engine
+# Roadmap: The Golden Model
 
 ## Overview
-
-A 12-phase journey from raw futures data to an institutional-grade, ML-optimized trading validation engine. Milestone 1 builds the deterministic mechanical core, while Milestone 2 layers on machine learning filters and Monte Carlo stress testing to prove statistical significance.
-
-## Milestones
-
-- 🚧 **M1: Mechanical Backtest Engine** - Phases 1-7 (Zero-bias simulation core)
-- 📋 **M2: ML Optimization & Monte Carlo** - Phases 8-12 (Statistical validation layer)
+Building a robust, institutional-grade trading engine for NQ/ES futures. Milestone 1 Focuses on a mechanical backtest engine with zero hindsight bias. Milestone 2 introduces ML optimization and Monte Carlo stress testing.
 
 ## Phases
+- [ ] **Phase 1: Data Infrastructure & Core Candle Math** - Data loading for ES/NQ 1-min Parquet and foundational math.
+- [ ] **Phase 2: Swing Detection & Zero-Bias Engine** - Rolling swing detection with confirmation delay to prevent lookahead.
+- [ ] **Phase 3: Liquidity Levels & Sweep Detection** - Tracking ONH/L, PDH/L, Asia/London sessions and sweep events.
+- [ ] **Phase 4: Golden Model Signal Generation** - Strategy-specific logic: confluences, FVG, BPR, OTE.
+- [ ] **Phase 5: Trade Execution & Position Management** - Limit orders, SL/TP management, BE/trailing logic.
+- [ ] **Phase 6: Institutional Metrics & Plotly Visualization** - Deep performance metrics and interactive charts.
+- [ ] **Phase 7: Trade Logic Audit & Baseline Simulation** - Final verification of the mechanical engine.
+- [ ] **Phase 8: Feature Engineering & Dataset Labeling** - Preparing data for ML training.
+- [ ] **Phase 9: Walk-Forward Analysis (WFA)** - Implementing the hindsight-free training loop.
+- [ ] **Phase 10: Model Training & Dynamic Thresholding** - XGBoost optimization and threshold selection.
+- [ ] **Phase 11: "Reality-First" Monte Carlo Stress Test** - Stochastic tape generation and 1,000 synthetic paths.
+- [ ] **Phase 12: Final Performance Dashboard** - Equity cone, ruin rate, and final report.
 
-### 🚧 M1: Mechanical Backtest Engine (In Progress)
+## Phase Details
 
-**Milestone Goal:** Build a ground-truth simulation of the strategy on historical data with zero hindsight bias.
-
-#### Phase 1: Data Infrastructure & Core Candle Math
-**Goal**: Load OHLCV data and build foundational data structures.
+### Phase 1: Data Infrastructure & Core Candle Math
+**Goal**: Load ES/NQ 1-min data and establish foundational data structures.
 **Depends on**: Nothing
-**Requirements**: CORE-01, CORE-02, CORE-03, CORE-04
+**Requirements**: REQ-M1-01
 **Success Criteria**:
-  1. Parquet data loads efficiently into memory-mapped structures.
-  2. `Candle` and `InstrumentConfig` objects correctly represent NQ properties.
-  3. Full dataset iterates row-by-row without lookahead errors.
+  1. Parquet data loads efficiently for 10y+ of 1-min OHLCV.
+  2. `InstrumentConfig` correctly defines tick/point values for ES and NQ.
+  3. `Candle` objects are correctly parsed with no missing values.
 **Plans**: 2 plans
-- [ ] 01-01: Implement Data Loader and Candle/Instrument Dataclasses.
-- [ ] 01-02: Build core math utilities (tick/point mapping, ATR baseline).
 
-#### Phase 2: Swing Detection & Zero-Bias Engine
-**Goal**: Rolling swing high/low detector with mandatory confirmation delay.
+### Phase 2: Swing Detection & Zero-Bias Engine
+**Goal**: Implement rolling swing detection with mandatory confirmation delay.
 **Depends on**: Phase 1
-**Requirements**: STRUC-01
+**Requirements**: REQ-M1-02
 **Success Criteria**:
-  1. Swing Highs/Lows are only confirmed AFTER the lookback window closes.
-  2. The confirmation point is correctly marked on the trigger candle, not the apex.
-  3. Swings are correctly invalidated when breached by a close.
-**Plans**: 1 plan
-- [ ] 02-01: Implement `SwingRegistry` and `detect_swing` with confirmation logic.
+  1. Swing Highs/Lows are only confirmed after N subsequent candles.
+  2. The confirmation point matches real-time execution (no lookahead).
+  3. `SwingRegistry` correctly tracks active and broken swings.
+**Plans**: 2 plans
 
-#### Phase 3: Liquidity Levels & Sweep Detection
-**Goal**: Track price levels for trapped orders and detect wick-only sweeps.
+[... other phases abbreviated for brevity in ROADMAP.md if needed, but I'll include them all for the parser ...]
+
+### Phase 3: Liquidity Levels & Sweep Detection
+**Goal**: Track institutional liquidity levels and detect sweep patterns.
 **Depends on**: Phase 2
-**Requirements**: STRUC-02, STRUC-03
+**Requirements**: REQ-M1-03
 **Success Criteria**:
-  1. EQH/EQL and Single Swings are tracked and categorized.
-  2. Sweeps are detected ONLY if the body recovers back above/below the level.
-  3. No duplicate sweep events occur on the same breach.
-**Plans**: 1 plan
-- [ ] 03-01: Build `LiquidityLevel` registry and `SweepEvent` detector.
+  1. ONH/L, PDH/L, and Session levels are correctly mapped daily.
+  2. `detect_sweep` identifies wick extensions with proper recovery validation.
+**Plans**: 2 plans
 
-#### Phase 4: Signal Generation (The Golden Model)
-**Goal**: Implement the specific trigger logic for the "Golden Model" strategy.
+### Phase 4: Golden Model Signal Generation
+**Goal**: Implement the core "Golden Model" strategy logic.
 **Depends on**: Phase 3
-**Requirements**: STRUC-04
+**Requirements**: REQ-M1-04, REQ-M1-05
 **Success Criteria**:
-  1. `TradeSetup` objects are emitted correctly when strategy rules align.
-  2. Setup candidates include valid entry, stop, and target prices.
-  3. No lookahead bias exists in signal formation.
-**Plans**: 1 plan
-- [ ] 04-01: Translate strategy specification into Python signal engine.
+  1. FVG, IFVG, and BPR zones are correctly identified.
+  2. OTE (70.5-79%) retracement zones are calculated on displacement legs.
+  3. Confluence scoring engine yields correct scores based on spec.
+**Plans**: 3 plans
 
-#### Phase 5: Trade Execution Engine & Reporting
-**Goal**: Resolve setups into finalized trades and calculate P&L.
+### Phase 5: Trade Execution & Position Management
+**Goal**: Simulate trade execution with realistic order handling.
 **Depends on**: Phase 4
-**Requirements**: EXEC-01, EXEC-02, EXEC-03, EXEC-04
+**Requirements**: REQ-M1-06
 **Success Criteria**:
-  1. Setups are evaluated against subsequent bars for entry/stop/target hits.
-  2. Position sizing correctly risks 1% of the $100k baseline account.
-  3. Interactive Plotly charts generate for every trade taken.
-**Plans**: 2 plans
-- [ ] 05-01: Build `evaluate_setup` logic and position size calculator.
-- [ ] 05-02: Implement Plotly reporting for trade visualization.
+  1. Limit orders are filled only when price touches the level.
+  2. Stop Loss, Take Profit, and Break-Even logic function as per spec.
+  3. Trail-to-HL/LH logic works on 1m/5m candles.
+**Plans**: 3 plans
 
-#### Phase 6: Institutional Metrics
-**Goal**: Translate raw trade logs into risk-adjusted performance statistics.
+### Phase 6: Institutional Metrics & Plotly Visualization
+**Goal**: Generate professional performance reports and charts.
 **Depends on**: Phase 5
-**Requirements**: MET-01, MET-02
+**Requirements**: REQ-M1-07, REQ-M1-08
 **Success Criteria**:
-  1. Returns are correctly aggregated to daily and normalized.
-  2. Sharpe, Sortino, and Max Drawdown match institutional calculation standards.
-  3. Final equity curve accurately reflects account state changes.
-**Plans**: 1 plan
-- [ ] 06-01: Build metrics engine (Sharpe/Sortino/Drawdown/PF).
+  1. Daily P&L and drawdown metrics are correctly calculated.
+  2. Sharpe, Sortino, and Profit Factor match institutional formulas.
+  3. Interactive Plotly charts show trade entry/exit/SL/TP clearly.
+**Plans**: 2 plans
 
-#### Phase 7: Trade Logic Audit & Verification
-**Goal**: Structured bug-finding pass and reproducibility gate.
+### Phase 7: Trade Logic Audit & Baseline Simulation
+**Goal**: Verify identical results across multiple runs and audit logic.
 **Depends on**: Phase 6
-**Requirements**: MET-03
 **Success Criteria**:
-  1. Backtest runs produce byte-identical trade logs across repeat runs.
-  2. Polarity check confirms short trade P&L is calculated correctly.
-  3. Reproducibility gate passed for M2 handoff.
+  1. Full backtest runs produce byte-identical trade logs locally.
+  2. Audit checklist (RR, Polarity, Commissions) passes 100%.
 **Plans**: 1 plan
-- [ ] 07-01: Implement audit suite and verification scripts.
 
----
-
-### 📋 M2: ML Optimization & Monte Carlo (Planned)
-
-**Milestone Goal:** Apply machine learning filtering and stress testing to validate the strategy's persistent edge.
-
-#### Phase 8: Feature Engineering
-**Goal**: Convert setups into numerical feature vectors for training.
+### Phase 8: Feature Engineering & Dataset Labeling
+**Goal**: Prepare historical setups for machine learning.
 **Depends on**: Phase 7
-**Requirements**: ML-01, ML-02
 **Success Criteria**:
-  1. Every `TradeSetup` has 15+ descriptive features (Context/Structure/Risk).
-  2. Feature dataset contains multi-class labels (Hard Stop vs Break-Even vs Target).
-**Plans**: 1 plan
-- [ ] 08-01: Build `FeatureFrame` generator and labeling logic.
+  1. 15+ features are correctly calculated at trigger time.
+  2. Multi-class labels (0, 1, 2) are correctly assigned.
+**Plans**: 2 plans
 
-#### Phase 9: Data Partitioning (Walk-Forward Analysis)
-**Goal**: Design a train/validation split that prevents dataset-level leakage.
+### Phase 9: Walk-Forward Analysis (WFA)
+**Goal**: Set up the sliding window training/validation loop.
 **Depends on**: Phase 8
-**Requirements**: ML-03
 **Success Criteria**:
-  1. Rolling windows (2yr train / 6mo valid) are correctly implemented.
-  2. No future data from validation sets leaks into their respective training sets.
+  1. Training windows do not leak future information.
+  2. Sliding window logic handles 10+ years of data correctly.
 **Plans**: 1 plan
-- [ ] 09-01: Implement Walk-Forward data splitter.
 
-#### Phase 10: Model Training & Signal Filtering
-**Goal**: Train XGBoost/Optuna models and filter setups by win probability.
+### Phase 10: Model Training & Dynamic Thresholding
+**Goal**: Train the ML filter and optimize thresholds.
 **Depends on**: Phase 9
-**Requirements**: ML-04, ML-05
 **Success Criteria**:
-  1. Optuna successfully optimizes model hyperparameters per window.
-  2. Dynamic thresholding selects the optimal Profit Factor cut-off.
-  3. `inference_log.csv` correctly captures OOS predictions.
+  1. XGBoost/Optuna pipeline finds optimal hyperparameters.
+  2. Dynamic threshold selection improves Profit Factor out-of-sample.
 **Plans**: 2 plans
-- [ ] 10-01: Integrate XGBoost and Optuna for windowed training.
-- [ ] 10-02: Build probability-based setup filtering engine.
 
-#### Phase 11: Reality-First Monte Carlo Stress Testing
-**Goal**: Re-simulate strategy performance across 1,000 synthetic price paths.
+### Phase 11: "Reality-First" Monte Carlo Stress Test
+**Goal**: Stress-test the strategy in synthetic realities.
 **Depends on**: Phase 10
-**Requirements**: MC-01, MC-02, MC-03, MC-04
 **Success Criteria**:
-  1. Stochastic Tape Generator creates contiguous synthetic price history.
-  2. Full discovery loop re-runs on synthetic data with ML filtering applied.
-  3. Ruin rate is calculated using absorbing barrier at -15%.
+  1. Stochastic Tape Generator maintains OHLC continuity.
+  2. 1,000 synthetic paths provide a robust equity cone.
 **Plans**: 2 plans
-- [ ] 11-01: Build StochasticTapeGenerator and synthetic re-discovery loop.
-- [ ] 11-02: Implement Monte Carlo engine and slippage stressor.
 
-#### Phase 12: Dashboard & Final Metrics
-**Goal**: Generate the final interactive validation report.
+### Phase 12: Final Performance Dashboard
+**Goal**: Create the final ensemble dashboard.
 **Depends on**: Phase 11
-**Requirements**: MC-05
 **Success Criteria**:
-  1. Equity Cone displays P5, P50, and P95 paths clearly.
-  2. Key institutional metrics (EV/Trade, p-value, Calmar) are accurately reported.
-  3. Dashboard is standalone and interactive (Plotly HTML).
+  1. Dashboard displays equity cone, ruin rate, and final metrics.
+  2. Summary report provides clear statistical proof of edge.
 **Plans**: 1 plan
-- [ ] 12-01: Build final interactive Plotly dashboard.
 
 ## Progress
 
-| Phase | Milestone | Plans Complete | Status | Completed |
-|-------|-----------|----------------|--------|-----------|
-| 1. Data & Math | M1 | 0/2 | Not started | - |
-| 2. Swing Detection| M1 | 0/1 | Not started | - |
-| 3. Liquidity Sweeps| M1 | 0/1 | Not started | - |
-| 4. Signal Logic | M1 | 0/1 | Not started | - |
-| 5. Execution Engine| M1 | 0/2 | Not started | - |
-| 6. Performance Met | M1 | 0/1 | Not started | - |
-| 7. Logic Audit | M1 | 0/1 | Not started | - |
-| 8. Features | M2 | 0/1 | Not started | - |
-| 9. Walk-Forward | M2 | 0/1 | Not started | - |
-| 10. ML Filter | M2 | 0/2 | Not started | - |
-| 11. Monte Carlo | M2 | 0/2 | Not started | - |
-| 12. Dashboard | M2 | 0/1 | Not started | - |
-
----
-*Roadmap defined: 2026-04-08*
-*Last updated: 2026-04-08 after project initialization*
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Data & Math | 2/2 | completed | 2026-04-08 |
+| 2. Swing Detection | 2/2 | completed | 2026-04-08 |
+| 3. Liquidity | 2/2 | completed | 2026-04-08 |
+| 4. Signal Gen | 3/3 | completed | 2026-04-08 |
+| 5. Execution | 3/3 | completed | 2026-04-08 |
+| 6. Metrics | 2/2 | completed | 2026-04-08 |
+| 7. Audit | 1/1 | completed | 2026-04-08 |
+| 8. Features | 0/2 | Not started | - |
+| 9. WFA | 0/1 | Not started | - |
+| 10. ML Training | 0/2 | Not started | - |
+| 11. Monte Carlo | 0/2 | Not started | - |
+| 12. Dashboard | 0/1 | Not started | - |

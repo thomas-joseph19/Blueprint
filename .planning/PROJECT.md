@@ -1,74 +1,45 @@
-# ML-Enhanced Trading Strategy Backtest Engine
+# The Golden Model: Institutional-Grade Backtest Engine
+
+> **Status:** Active
+> **Core Value:** Automate, backtest, and stress-test the "Golden Model" (ICT/SMC based) strategy with zero hindsight bias and institutional-grade metrics.
 
 ## What This Is
+A multi-milestone project to build a robust trading engine for NQ and ES futures. 
+1. **Milestone 1 (Mechanical Engine):** Hardcode the strategy rules (The Golden Model), resolve execution against 10 years of 1-min data, and generate interactive performance reports.
+2. **Milestone 2 (ML Optimization):** Use XGBoost/Optuna to filter setups based on contextual features and run "Reality-First" Monte Carlo stress tests.
 
-An institutional-grade backtesting and optimization pipeline designed to automate, validate, and stress-test trading strategies. It combines a zero-bias mechanical execution engine with a machine-learning filter and "reality-first" Monte Carlo simulations to identify persistent market edges.
-
-## Core Value
-
-Produce a statistically sound, stress-tested, ML-filtered view of whether a trading strategy has a real, persistent edge, surviving across thousands of alternative market "realities."
+## The Strategy: The Golden Model
+- **Logic:** ICT/SMC based (Sweep -> Displacement -> Retrace -> Target).
+- **Triggers:** OTE (70.5%-79% retracement) + LTF PD array (FVG/IFVG/BPR).
+- **Bias:** Multi-timeframe (Daily/4H/1H) PDA analysis + Daily Profile (OHLC/OLHC).
+- **Confluence:** Minimum score of 4.0 required for entry.
+- **Instruments:** ES & NQ (parallell tracking for SMT).
 
 ## Requirements
 
-### Validated
-
-(None yet — ship to validate)
-
 ### Active
-
-- [ ] **M1: Mechanical Backtest Engine** — Build a ground-truth simulation with zero hindsight bias.
-- [ ] **Data Infrastructure** — Load OHLCV data (NQ 1min Parquet) and implement candle/instrument math.
-- [ ] **Swing & Liquidity Detection** — Detect rolling swing highs/lows and sweep events without lookahead bias.
-- [ ] **Signal Generation** — Implement strategy-specific trigger logic (Phase 4).
-- [ ] **Execution Engine** — Resolve trade setups into P&L with institutional metrics (Sharpe, Sortino, Drawdown).
-- [ ] **M2: ML Optimization & Monte Carlo** — Layer ML filtering and stress testing over the mechanical engine.
-- [ ] **Feature Engineering** — Convert setups into fixed-length feature vectors for ML training.
-- [ ] **Walk-Forward Analysis** — Train/validate models (XGBoost/Optuna) using a hindsight-free rolling window.
-- [ ] **Stochastic Tape Generation** — Create synthetic price paths for reality-first Monte Carlo testing.
-- [ ] **Interactive Dashboard** — Visualize equity cones, P&L distributions, and key performance metrics.
+- [ ] **REQ-M1-01:** Data Infrastructure for 1-min OHLCV (Parquet support)
+- [ ] **REQ-M1-02:** Rolling Swing High/Low Detection (No hindsight bias)
+- [ ] **REQ-M1-03:** Liquidity Level Registry (ONH/ONL, PDH/PDL, Asia/London Sessions)
+- [ ] **REQ-M1-04:** ICT Structural Concepts (FVG, IFVG, BPR, OTE)
+- [ ] **REQ-M1-05:** Signal Generation Engine (Golden Model Confluence Score)
+- [ ] **REQ-M1-06:** Trade Execution Simulator (Limit orders, SL, TP, BE tracking)
+- [ ] **REQ-M1-07:** Performance Metrics (Sharpe, Sortino, Drawdown, Profit Factor)
+- [ ] **REQ-M1-08:** Interactive Visualization (Plotly Trade Charts)
 
 ### Out of Scope
-
-- [Live Trading Execution] — This engine is for backtesting and validation only.
-- [Multi-Asset Portfolio Optimization] — Focused on single-instrument strategy validation (NQ initial target).
-
-## Context
-
-- **Data**: 1-minute OHLCV data for NQ (Nasdaq 100 futures) provided in Parquet format.
-- **Strategy**: "The Golden Model" specification provided in a detailed blueprint.
-- **Goal**: Transition from a manual/discretionary strategy to a mechanized, ML-optimized system.
-
-## Constraints
-
-- **Lookahead Bias**: All math functions must strictly read only `data[i-N]` through `data[i]`. No future data access.
-- **Data Fidelity**: NQ price jumps (e.g. 2008 vs 2024) require day-by-day normalization in the Stochastic Tape Generator.
-- **Position Sizing**: Baseline 1% risk per trade on a $100,000 simulated account.
-- **Technology**: Python, Pandas (Parquet handle), Plotly (Interactive charts), XGBoost/Optuna (ML).
+- [Exclusion 1] — Real-time live trading (V1/V2 focus is backtesting).
+- [Exclusion 2] — Trading instruments other than ES/NQ.
 
 ## Key Decisions
-
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Parquet format | Efficient handling of 4M+ rows of 1min data. | — Pending |
-| Walk-Forward Analysis | Prevents dataset-level lookahead bias better than random shuffle. | — Pending |
-| Stochastic Tape Generation | Tests strategy against alternative price paths, not just historical shuffle. | — Pending |
+| Parquet Data | Efficiently handles 10y+ of 1m data (4M+ rows) | Pending |
+| Limit Orders Only | Strict adherence to strategy specification | Pending |
+| Rolling Confirmation | Prevents lookahead bias (confirm after N candles) | Pending |
 
 ## Evolution
-
 This document evolves at phase transitions and milestone boundaries.
 
-**After each phase transition** (via `/gsd-transition`):
-1. Requirements invalidated? → Move to Out of Scope with reason
-2. Requirements validated? → Move to Validated with phase reference
-3. New requirements emerged? → Add to Active
-4. Decisions to log? → Add to Key Decisions
-5. "What This Is" still accurate? → Update if drifted
-
-**After each milestone** (via `/gsd-complete-milestone`):
-1. Full review of all sections
-2. Core Value check — still the right priority?
-3. Audit Out of Scope — reasons still valid?
-4. Update Context with current state
-
 ---
-*Last updated: 2026-04-08 after project initialization*
+*Last updated: 2026-04-07 after initialization*

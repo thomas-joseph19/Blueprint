@@ -1,0 +1,18 @@
+# Data Files
+*.parquet
+*.csv
+*.xlsx
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Project Specific
+output/
+D:/Algorithms/
+.planning/debug/
+*.docx
+strategy_spec.txt
